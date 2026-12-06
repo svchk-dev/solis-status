@@ -1,6 +1,6 @@
 # Solis Status
 
-Solis Status is a local desktop monitor for a Solis solar inverter. It shows your home battery charge in the GNOME top bar. Click the indicator to see solar generation, battery power, household load, and power imported from or exported to the grid. A full desktop widget is planned for the same Ubuntu setup.
+Solis Status is a local desktop monitor for a Solis solar inverter. It shows your home battery charge beside the clock in the GNOME top bar. Open the date and time menu to see the battery charge, battery power, and time of the last reading. A full desktop widget is planned for the same Ubuntu setup.
 
 The collector reads your inverter over your home network using Modbus TCP. A local connection lets you view readings without a SolisCloud API key. Solis Status is a read-only monitor.
 
@@ -24,7 +24,7 @@ Local reads were tested with stick firmware `100171b6`. Other inverter models, l
    ```sh
    cargo install --locked --path . --root "$HOME/.local"
    install -Dm644 packaging/solis-status.service "$HOME/.config/systemd/user/solis-status.service"
-   gnome-extensions pack --force --extra-source=presentation.js --out-dir=target extension
+   gnome-extensions pack --force --extra-source=presentation.js --extra-source=solis-panel-symbolic.svg --out-dir=target extension
    gnome-extensions install target/solis-status@svchk-dev.github.io.shell-extension.zip
    ```
 
@@ -44,7 +44,7 @@ Local reads were tested with stick firmware `100171b6`. Other inverter models, l
    gnome-extensions enable solis-status@svchk-dev.github.io
    ```
 
-   If GNOME does not list the extension immediately after installation, sign out and back in, then run the enable command again. Look for **Solis** in the top bar and click it to see the latest reading.
+   If GNOME does not list the extension immediately after installation, sign out and back in, then run the enable command again. Look for the solar panel icon and battery percentage inside the date and time button, before the weather and clock. Open the button to find the Solis Status card above the notifications.
 
 ### Troubleshooting and removal
 

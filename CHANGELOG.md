@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-06
+
+### Changed
+
+- Integrated the Solis solar panel icon and battery percentage into the GNOME date and time button. The menu shows battery charge, battery power, and the last reading time above the notifications. The shared button announces the charge status to screen readers.
+
+### Upgrade
+
+- Install the updated extension ZIP with `gnome-extensions install --force`, then sign out and back in to load it. To restore the separate detailed telemetry menu, build the extension ZIP from the `v0.1.0` tag using its quick start and install it the same way.
+
 ## 0.1.0 - 2026-12-06
 
 ### Added

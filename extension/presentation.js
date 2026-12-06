@@ -46,36 +46,23 @@ function batteryPower(readings) {
     return `${direction} ${withUnit(readings.batteryWatts, 'W')}`;
 }
 
-function gridPower(watts) {
-    if (watts == null)
-        return unavailable;
-
-    if (watts === 0)
-        return withUnit(0, 'W');
-
-    return `${watts > 0 ? 'Exporting' : 'Importing'} ${withUnit(Math.abs(watts), 'W')}`;
-}
-
 export function present(snapshot, previousSample, now = Date.now()) {
     const sample = snapshot ? snapshot.lastSuccess : previousSample;
     const readings = sample?.readings;
     const age = sample ? now - sample.sampledAtMs : 0;
     const stale = Boolean(sample && (!snapshot || snapshot.status === 'stale' || age < 0 || age >= STALE_AFTER_MS));
+    const staleSuffix = stale ? ' · stale' : '';
     const charge = readings?.batteryPercent == null ? unavailable : `${readings.batteryPercent}%`;
+    const accessibleCharge = charge === unavailable ? 'charge unavailable' : charge;
+    const lastReading = sample ? `${times.format(new Date(sample.sampledAtMs))}${staleSuffix}` : unavailable;
 
     return {
-        panel: `Solis ${charge}${stale ? ' · stale' : ''}`,
-        status: stale ? 'Readings are out of date' : sample ? '' : 'Waiting for inverter data',
+        panel: `${charge}${staleSuffix}`,
+        accessibleName: `Solis inverter battery: ${accessibleCharge}${stale ? ', stale reading' : ''}`,
         rows: [
             ['Battery charge', charge],
             ['Battery power', batteryPower(readings)],
-            ['Solar power', withUnit(readings?.solarWatts, 'W')],
-            ['Solar today', withUnit(readings?.solarTodayKwh, 'kWh')],
-            ['Grid power', gridPower(readings?.gridMeterWatts)],
-            ['Grid voltage', withUnit(readings?.gridPortVolts, 'V')],
-            ['Grid-side load', withUnit(readings?.gridSideLoadWatts, 'W')],
-            ['Backup load', withUnit(readings?.backupLoadWatts, 'W')],
-            ['Last reading', sample ? times.format(new Date(sample.sampledAtMs)) : unavailable],
+            ['Last reading', lastReading],
         ],
     };
 }

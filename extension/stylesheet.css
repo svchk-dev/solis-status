@@ -1,0 +1,38 @@
+#panel .panel-button.clock-display .solis-clock {
+    spacing: 0.65em;
+}
+
+#panel .panel-button.clock-display .solis-clock .clock {
+    padding: 0;
+    border-width: 0;
+    box-shadow: none !important;
+}
+
+#panel .solis-charge {
+    spacing: 0.3em;
+}
+
+#panel .panel-button .solis-charge .system-status-icon {
+    margin: 0;
+    padding: 0;
+}
+
+.solis-notifications-column .message-list {
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.solis-notifications-column .solis-telemetry-card {
+    color: inherit;
+    spacing: 3px;
+}
+
+.solis-telemetry-title {
+    font-weight: bold;
+    padding-bottom: 3px;
+}
+
+.solis-telemetry-row {
+    spacing: 0.75em;
+}
