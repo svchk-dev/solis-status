@@ -1,10 +1,8 @@
-# Solis Widget for Linux
+# Solis Status
 
-Solis Widget is a planned desktop monitor for a Solis solar inverter. It will show your home battery charge in the GNOME top bar. The detailed view will show solar generation, battery charge or discharge, household load, and power imported from or exported to the grid.
+Solis Status is a local desktop monitor for a Solis solar inverter. It shows your home battery charge in the GNOME top bar. Click the indicator to see solar generation, battery power, household load, and power imported from or exported to the grid. A full desktop widget is planned for the same Ubuntu setup.
 
-The widget will read your inverter over your home network using Modbus TCP. A local connection lets you view readings without a SolisCloud API key. The widget is intended for monitoring only.
-
-This is the initial project setup. The quick start below helps you check whether your hardware is ready for the widget.
+The collector reads your inverter over your home network using Modbus TCP. A local connection lets you view readings without a SolisCloud API key. Solis Status is a read-only monitor.
 
 ## Hardware and system
 
@@ -19,23 +17,46 @@ Local reads were tested with stick firmware `100171b6`. Other inverter models, l
 
 ## Quick start
 
-1. Connect the `S2-WL-ST` stick to your inverter and set it up on your home network. Your Ubuntu computer needs to be on the same network.
-2. Find the stick's local IP address in your router's connected-device list. If you already use SolisCloud, look for **LAN IP** on the data logger details page.
-3. Open a terminal on the Ubuntu computer and run the following commands. Replace the example address with your stick's IP address. On Ubuntu, `nc` is available in the `netcat-openbsd` package.
+1. Connect the `S2-WL-ST` stick to your inverter and set it up on the same home network as the Ubuntu computer. Find its local IP address in your router's connected-device list or under **LAN IP** on the SolisCloud data logger details page.
+2. Install a [stable Rust toolchain](https://rustup.rs/) and the Ubuntu build tools (`build-essential`). `gnome-extensions` is included with GNOME Shell on the target system. If you want to check the Modbus port before installing, use `nc -vz -w 3 192.168.1.50 502` with your stick's IP address. On Ubuntu, `nc` is available in the `netcat-openbsd` package.
+3. Open a terminal in the project directory. Build and install the collector and prepare its user service and the GNOME extension.
 
    ```sh
-   LOGGER_IP=192.168.1.50
-   nc -vz -w 3 "$LOGGER_IP" 502
+   cargo install --locked --path . --root "$HOME/.local"
+   install -Dm644 packaging/solis-status.service "$HOME/.config/systemd/user/solis-status.service"
+   gnome-extensions pack --force --extra-source=presentation.js --out-dir=target extension
+   gnome-extensions install target/solis-status@svchk-dev.github.io.shell-extension.zip
    ```
 
-   A successful connection means your computer can reach the Modbus port. If the connection fails, check the address, make sure the stick is online, and check whether its firmware supports local Modbus TCP. A successful port check is the first step toward reading actual inverter data.
+4. Create `~/.config/solis-status/config.toml` or use `$XDG_CONFIG_HOME/solis-status/config.toml` if you set a custom config directory. Replace the example address with your stick's IP address. The port and unit ID are optional when using the defaults shown here.
+
+   ```toml
+   address = "192.168.1.50"
+   port = 502
+   unit_id = 1
+   ```
+
+5. Start the collector and enable the indicator.
+
+   ```sh
+   systemctl --user daemon-reload
+   systemctl --user enable --now solis-status.service
+   gnome-extensions enable solis-status@svchk-dev.github.io
+   ```
+
+   If GNOME does not list the extension immediately after installation, sign out and back in, then run the enable command again. Look for **Solis** in the top bar and click it to see the latest reading.
+
+### Troubleshooting and removal
+
+- If the indicator shows an empty or stale reading, check `journalctl --user -u solis-status.service -n 20` and verify the logger address, network connection, and firmware. After editing the configuration, run `systemctl --user restart solis-status.service`.
+- To remove the application, run `gnome-extensions uninstall solis-status@svchk-dev.github.io`, then `systemctl --user disable --now solis-status.service`. Remove the installed service file, run `systemctl --user daemon-reload`, and run `cargo uninstall --root "$HOME/.local" solis-status`. You can keep the logger configuration for a later installation.
 
 ## How the widget will read data
 
-The collector will open one short connection per minute, read the measurements, and close the connection. The panel and detailed view will share the most recent successful reading and show when it was collected.
+The collector opens one short connection per minute, reads the measurements, and closes the connection. The panel and detailed view share the most recent successful reading and show when it was collected. A failed poll or a reading that is at least two minutes old is marked stale.
 
-In the initial hardware test, SolisCloud continued to receive updates during minute-by-minute polling with short connections. A test with a connection kept open between polls paused cloud updates. Results may vary with the stick and firmware. [Solis Modbus documentation](https://developer.soliscloud.com/guide/modbus.html)
+SolisCloud updated during an early minute-by-minute test with short connections. In the first test of the Rust collector on firmware `100171b6`, local readings succeeded in 11 of 12 cycles. SolisCloud updates paused during that run and resumed after the collector stopped. If you rely on SolisCloud, check that its readings continue to refresh after starting the service. [Solis Modbus documentation](https://developer.soliscloud.com/guide/modbus.html)
 
 ## Project development
 
-Project specifications and changes are managed with [OpenSpec](openspec/).
+Project specifications and changes are managed with [OpenSpec](openspec/). See the [changelog](CHANGELOG.md) and [release process](docs/releases.md) for versioned changes.

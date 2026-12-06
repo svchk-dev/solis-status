@@ -1,0 +1,7 @@
+{
+  "uuid": "solis-status@svchk-dev.github.io",
+  "name": "Solis Status",
+  "description": "Shows the latest local Solis inverter readings in the GNOME top bar.",
+  "shell-version": ["50"],
+  "url": "https://github.com/svchk-dev/solis-status"
+}

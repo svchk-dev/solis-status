@@ -1,0 +1,11 @@
+[Unit]
+Description=Solis Status inverter telemetry
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/solis-status
+Restart=on-failure
+RestartSec=60s
+
+[Install]
+WantedBy=default.target
